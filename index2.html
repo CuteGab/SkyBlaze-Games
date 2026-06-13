@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sky Blazer ✈️</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+    <div id="ui-overlay">
+      <div id="score-display">SCORE: <span id="score">0</span></div>
+      <div id="lives-display">❤️ <span id="lives">3</span></div>
+    </div>
+    <div id="start-screen" class="screen">
+      <h1>SKY BLAZER</h1>
+      <p>Dodge obstacles and survive as long as you can!</p>
+      <div class="controls-info">
+        <span>⬆⬇ Arrow Keys / W S to fly</span>
+      </div>
+      <button id="startBtn">▶ START GAME</button>
+    </div>
+    <div id="gameover-screen" class="screen hidden">
+      <h1>GAME OVER</h1>
+      <p>Your Score: <span id="final-score">0</span></p>
+      <p id="highscore-text">Best: <span id="high-score">0</span></p>
+      <button id="restartBtn">↺ PLAY AGAIN</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

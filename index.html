@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyBlaze Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sky: #00d4ff;
+      --sky-dim: #0099bb;
+      --fire: #ff6600;
+      --fire2: #ffaa00;
+      --dark: #07091a;
+      --card: #0e1530;
+      --card2: #141c3a;
+      --text: #cce8ff;
+      --muted: #5577aa;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,9,26,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,212,255,0.15);
+    }
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px; font-weight: 900;
+      color: var(--sky);
+      text-shadow: 0 0 16px var(--sky);
+      letter-spacing: 2px;
+    }
+    .nav-logo span { color: var(--fire); }
+    nav ul { list-style: none; display: flex; gap: 32px; }
+    nav ul a {
+      color: var(--muted); text-decoration: none;
+      font-size: 14px; letter-spacing: 1px; font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--sky); }
+    .nav-cart {
+      background: var(--fire);
+      color: #fff; border: none; border-radius: 6px;
+      padding: 8px 20px; font-family: 'Inter', sans-serif;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+      transition: all 0.2s; letter-spacing: 1px;
+    }
+    .nav-cart:hover { background: var(--fire2); transform: scale(1.05); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 80px 24px 40px;
+      position: relative; overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      opacity: 0.6;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-eyebrow {
+      font-size: 12px; letter-spacing: 4px;
+      color: var(--fire); font-weight: 600;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900; line-height: 1;
+      color: var(--white);
+      text-shadow: 0 0 40px var(--sky), 0 0 80px rgba(0,212,255,0.3);
+      letter-spacing: 4px;
+    }
+    .hero-title span { color: var(--sky); }
+    .hero-sub {
+      margin: 20px auto 0;
+      max-width: 480px;
+      font-size: 17px; color: var(--muted);
+      line-height: 1.6;
+    }
+    .hero-btns {
+      display: flex; gap: 16px; justify-content: center;
+      flex-wrap: wrap; margin-top: 36px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky), var(--sky-dim));
+      color: var(--dark); border: none; border-radius: 8px;
+      padding: 14px 36px; font-family: 'Orbitron', monospace;
+      font-size: 14px; font-weight: 700; letter-spacing: 2px;
+      cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 0 24px rgba(0,212,255,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,212,255,0.7); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--sky); border: 1px solid var(--sky);
+      border-radius: 8px; padding: 14px 36px;
+      font-family: 'Orbitron', monospace;
+      font-size: 14px; font-weight: 700; letter-spacing: 2px;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .btn-secondary:hover { background: rgba(0,212,255,0.08); transform: translateY(-2px); }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      color: var(--muted); font-size: 12px; letter-spacing: 2px;
+      animation: bounce 2s ease-in-out infinite;
+      z-index: 2;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ── PLAY SECTION ── */
+    #play {
+      padding: 100px 24px;
+      max-width: 920px; margin: 0 auto;
+      text-align: center;
+    }
+    .section-label {
+      font-size: 11px; letter-spacing: 4px;
+      color: var(--fire); font-weight: 600;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900; color: var(--white);
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: var(--muted); font-size: 15px;
+      margin-bottom: 40px; line-height: 1.6;
+    }
+    .game-frame-wrap {
+      position: relative;
+      border: 2px solid rgba(0,212,255,0.3);
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 0 40px rgba(0,212,255,0.15), 0 0 80px rgba(0,212,255,0.05);
+    }
+    .game-frame-wrap iframe {
+      display: block;
+      width: 100%; height: 480px; border: none;
+    }
+    .game-controls-hint {
+      margin-top: 14px;
+      font-size: 13px; color: var(--muted); letter-spacing: 1px;
+    }
+    .game-controls-hint kbd {
+      background: var(--card2); border: 1px solid var(--muted);
+      border-radius: 4px; padding: 2px 8px; font-size: 12px;
+      color: var(--sky);
+    }
+
+    /* ── STORE ── */
+    #store {
+      padding: 100px 24px;
+      background: linear-gradient(180deg, transparent, rgba(0,212,255,0.03), transparent);
+    }
+    .store-inner { max-width: 1100px; margin: 0 auto; }
+    .store-header { text-align: center; margin-bottom: 56px; }
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+    }
+    .game-card {
+      background: var(--card);
+      border: 1px solid rgba(0,212,255,0.1);
+      border-radius: 12px; overflow: hidden;
+      transition: all 0.3s; position: relative;
+    }
+    .game-card:hover {
+      border-color: rgba(0,212,255,0.4);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 24px rgba(0,212,255,0.1);
+    }
+    .card-badge {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--fire); color: #fff;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .card-thumb {
+      width: 100%; height: 160px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px;
+      position: relative; overflow: hidden;
+    }
+    .thumb-sky { background: linear-gradient(135deg, #0d1b3e, #1a3a6b, #2d6a8f); }
+    .thumb-race { background: linear-gradient(135deg, #1a0a00, #3d1500, #7a2a00); }
+    .thumb-space { background: linear-gradient(135deg, #000010, #0a0020, #150040); }
+    .card-body { padding: 20px; }
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px; font-weight: 700;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; }
+    .card-price {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px; font-weight: 700; color: var(--sky);
+    }
+    .card-price .old {
+      font-size: 13px; color: var(--muted);
+      text-decoration: line-through; margin-right: 6px;
+    }
+    .card-stars { color: var(--fire2); font-size: 13px; margin-bottom: 6px; }
+    .btn-buy {
+      width: 100%; padding: 11px;
+      background: linear-gradient(135deg, var(--sky), var(--sky-dim));
+      color: var(--dark); border: none; border-radius: 6px;
+      font-family: 'Orbitron', monospace;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 2px; cursor: pointer;
+      transition: all 0.2s; margin-top: 14px;
+    }
+    .btn-buy:hover { box-shadow: 0 0 20px rgba(0,212,255,0.5); transform: scale(1.02); }
+    .btn-buy.owned {
+      background: linear-gradient(135deg, #22aa44, #117733);
+      color: #fff;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px;
+      background: var(--card2); border: 1px solid var(--sky);
+      color: var(--sky); padding: 14px 24px;
+      border-radius: 8px; font-size: 14px; font-weight: 600;
+      letter-spacing: 1px; z-index: 999;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.35s;
+      box-shadow: 0 0 20px rgba(0,212,255,0.3);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── CART MODAL ── */
+    #cart-modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(7,9,26,0.85); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    #cart-modal.open { opacity: 1; pointer-events: all; }
+    .cart-box {
+      background: var(--card); border: 1px solid rgba(0,212,255,0.25);
+      border-radius: 16px; padding: 36px; width: 100%; max-width: 480px;
+      box-shadow: 0 0 60px rgba(0,212,255,0.15);
+    }
+    .cart-box h2 {
+      font-family: 'Orbitron', monospace;
+      color: var(--white); margin-bottom: 24px;
+      font-size: 22px; letter-spacing: 2px;
+    }
+    #cart-items { min-height: 60px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+    .cart-item span:last-child { color: var(--sky); font-weight: 600; }
+    .cart-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px 0; }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid rgba(0,212,255,0.2);
+      font-family: 'Orbitron', monospace;
+      font-size: 18px; color: var(--white);
+    }
+    .cart-total span:last-child { color: var(--sky); }
+    .cart-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-checkout {
+      flex: 1; padding: 13px;
+      background: var(--fire); color: #fff;
+      border: none; border-radius: 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-checkout:hover { background: var(--fire2); }
+    .btn-close-cart {
+      padding: 13px 20px;
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--muted); border-radius: 8px;
+      cursor: pointer; font-size: 14px; transition: all 0.2s;
+    }
+    .btn-close-cart:hover { border-color: var(--sky); color: var(--sky); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 40px 24px;
+      border-top: 1px solid rgba(0,212,255,0.08);
+      color: var(--muted); font-size: 13px; letter-spacing: 1px;
+    }
+    footer span { color: var(--sky); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SKY<span>BLAZE</span></div>
+  <ul>
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#play">Play</a></li>
+    <li><a href="#store">Store</a></li>
+  </ul>
+  <button class="nav-cart" onclick="openCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✈ Indie Games Studio</p>
+    <h1 class="hero-title">SKY<span>BLAZE</span><br>GAMES</h1>
+    <p class="hero-sub">Fly fast. Score big. Download and own your games forever.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('play').scrollIntoView({behavior:'smooth'})">▶ PLAY NOW — FREE</button>
+      <button class="btn-secondary" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">🛒 BROWSE STORE</button>
+    </div>
+  </div>
+  <div class="scroll-hint">▼ scroll</div>
+</section>
+
+<!-- PLAY -->
+<section id="play">
+  <p class="section-label">Free to Play</p>
+  <h2 class="section-title">Sky Blazer — Browser Edition</h2>
+  <p class="section-desc">Jump in instantly — no download needed. Dodge birds, rocks, and enemy planes. How long can you survive?</p>
+  <div class="game-frame-wrap">
+    <iframe src="index2.html" title="Sky Blazer Game"></iframe>
+  </div>
+  <p class="game-controls-hint">
+    Controls: <kbd>↑</kbd> or <kbd>W</kbd> to fly up &nbsp;·&nbsp; Avoid all obstacles &nbsp;·&nbsp; 3 lives
+  </p>
+</section>
+
+<!-- STORE -->
+<section id="store">
+  <div class="store-inner">
+    <div class="store-header">
+      <p class="section-label">Digital Downloads</p>
+      <h2 class="section-title">Game Store</h2>
+      <p class="section-desc">Buy once, download forever. All games include full source code.</p>
+    </div>
+    <div class="store-grid" id="store-grid"></div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- CART MODAL -->
+<div id="cart-modal">
+  <div class="cart-box">
+    <h2>🛒 YOUR CART</h2>
+    <div id="cart-items"></div>
+    <div class="cart-total">
+      <span>TOTAL</span>
+      <span id="cart-total">£0.00</span>
+    </div>
+    <div class="cart-actions">
+      <button class="btn-close-cart" onclick="closeCart()">← Keep Shopping</button>
+      <button class="btn-checkout" onclick="checkout()">CHECKOUT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>SkyBlaze Games</span> · All rights reserved · Made with ✈ and ❤️</p>
+</footer>
+
+<script>
+// ── Hero background animation ──────────────────────────────────
+const hc = document.getElementById('hero-canvas');
+const hx = hc.getContext('2d');
+let hw, hh;
+function resizeHero() {
+  hw = hc.width = hc.offsetWidth;
+  hh = hc.height = hc.offsetHeight;
+}
+resizeHero();
+window.addEventListener('resize', resizeHero);
+
+const hStars = Array.from({length:80}, () => ({
+  x: Math.random(), y: Math.random() * 0.6,
+  r: Math.random() * 1.4, t: Math.random() * Math.PI * 2
+}));
+const hClouds = Array.from({length:5}, (_, i) => ({
+  x: Math.random(), y: 0.2 + Math.random() * 0.5,
+  w: 0.12 + Math.random() * 0.15, h: 0.04 + Math.random() * 0.04,
+  spd: 0.00015 + Math.random() * 0.0001, a: 0.12 + Math.random() * 0.2
+}));
+let hFrame = 0;
+
+function heroLoop() {
+  hx.clearRect(0, 0, hw, hh);
+  const sky = hx.createLinearGradient(0,0,0,hh);
+  sky.addColorStop(0,'#0d1b3e'); sky.addColorStop(0.5,'#1a3a6b'); sky.addColorStop(1,'#2d6a8f');
+  hx.fillStyle = sky; hx.fillRect(0,0,hw,hh);
+
+  hStars.forEach(s => {
+    s.t += 0.02;
+    hx.save(); hx.globalAlpha = 0.3 + 0.3*Math.sin(s.t);
+    hx.fillStyle = '#fff';
+    hx.beginPath(); hx.arc(s.x*hw, s.y*hh, s.r, 0, Math.PI*2); hx.fill();
+    hx.restore();
+  });
+
+  hClouds.forEach(c => {
+    c.x += c.spd; if (c.x > 1.2) c.x = -0.2;
+    hx.save(); hx.globalAlpha = c.a; hx.fillStyle = '#cce8ff';
+    hx.beginPath(); hx.ellipse(c.x*hw, c.y*hh, c.w*hw*0.5, c.h*hh*0.5, 0, 0, Math.PI*2); hx.fill();
+    hx.beginPath(); hx.ellipse(c.x*hw+c.w*hw*0.28, c.y*hh-c.h*hh*0.1, c.w*hw*0.35, c.h*hh*0.4, 0, 0, Math.PI*2); hx.fill();
+    hx.restore();
+  });
+
+  hFrame++;
+  requestAnimationFrame(heroLoop);
+}
+heroLoop();
+
+// ── Store data ─────────────────────────────────────────────────
+const GAMES = [
+  {
+    id: 1, emoji: '✈️', thumb: 'thumb-sky',
+    title: 'SKY BLAZER', badge: 'BEST SELLER',
+    desc: 'The full version with 5 worlds, power-ups, boss battles, and local multiplayer. Includes full source code.',
+    price: 4.99, oldPrice: 9.99, stars: 5, reviews: 128,
+  },
+  {
+    id: 2, emoji: '🚀', thumb: 'thumb-space',
+    title: 'VOID RUNNER',
+    desc: 'Navigate a wrecked spaceship through asteroid fields and alien fleets. Roguelite progression system.',
+    price: 3.99, stars: 4, reviews: 74,
+  },
+  {
+    id: 3, emoji: '🏎️', thumb: 'thumb-race',
+    title: 'TURBO DRIFT', badge: 'NEW',
+    desc: 'Top-down racing with drift mechanics, 8 tracks, and ghost mode. Race against your own best times.',
+    price: 2.99, stars: 4, reviews: 41,
+  },
+];
+
+const cart = [];
+
+function renderStars(n) {
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+
+function renderStore() {
+  const grid = document.getElementById('store-grid');
+  grid.innerHTML = GAMES.map(g => `
+    <div class="game-card">
+      ${g.badge ? `<div class="card-badge">${g.badge}</div>` : ''}
+      <div class="card-thumb ${g.thumb}">${g.emoji}</div>
+      <div class="card-body">
+        <div class="card-stars">${renderStars(g.stars)} <span style="color:var(--muted);font-size:11px">(${g.reviews})</span></div>
+        <div class="card-title">${g.title}</div>
+        <div class="card-desc">${g.desc}</div>
+        <div class="card-meta">
+          <div class="card-price">
+            ${g.oldPrice ? `<span class="old">£${g.oldPrice.toFixed(2)}</span>` : ''}
+            £${g.price.toFixed(2)}
+          </div>
+        </div>
+        <button class="btn-buy" onclick="addToCart(${g.id})">+ ADD TO CART</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const game = GAMES.find(g => g.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) { showToast(`${game.title} already in cart!`); return; }
+  cart.push({...game});
+  document.getElementById('cart-count').textContent = cart.length;
+  showToast(`✅ ${game.title} added to cart!`);
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('cart-modal').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cart-modal').classList.remove('open');
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-items');
+  if (cart.length === 0) {
+    el.innerHTML = '<p class="cart-empty">Your cart is empty.</p>';
+    document.getElementById('cart-total').textContent = '£0.00';
+    return;
+  }
+  el.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <span>${c.emoji} ${c.title}</span>
+      <span>£${c.price.toFixed(2)}</span>
+    </div>
+  `).join('');
+  const total = cart.reduce((s, c) => s + c.price, 0);
+  document.getElementById('cart-total').textContent = `£${total.toFixed(2)}`;
+}
+
+function checkout() {
+  if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+  showToast('🎉 Order placed! Check your email for download links.');
+  cart.length = 0;
+  document.getElementById('cart-count').textContent = 0;
+  closeCart();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close cart on backdrop click
+document.getElementById('cart-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeCart();
+});
+
+renderStore();
+</script>
+</body>
+</html>
